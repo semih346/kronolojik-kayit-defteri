@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kronolojik Kayıt Defteri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn .18s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 p-4 md:p-8 text-slate-800">
+  <div class="max-w-5xl mx-auto space-y-8">
+
+    <!-- Header -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold flex items-center gap-2 text-slate-900">
+            <svg class="w-6 h-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"></path>
+            </svg>
+            Kronolojik Kayıt Defteri
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">Başlangıç tarihini 1. gün kabul eden profesyonel kayıt ve takip uygulaması.</p>
+        </div>
+
+        <div class="flex flex-col w-full md:w-auto">
+          <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Referans Başlangıç Tarihi</label>
+          <input
+            type="date"
+            id="startDate"
+            class="w-full md:w-52 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-medium text-slate-700"
+          />
+        </div>
+      </div>
+
+      <!-- 30. Gün Panel -->
+      <div id="day30Panel" class="mt-6 p-5 bg-indigo-50 border border-indigo-100 rounded-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 hidden">
+        <div class="flex items-center gap-4">
+          <div class="p-3 bg-indigo-100 rounded-lg text-indigo-700 shadow-sm">
+            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+              <circle cx="12" cy="12" r="6" stroke-width="2"></circle>
+              <circle cx="12" cy="12" r="2" stroke-width="2"></circle>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-0.5">Kritik Eşik</p>
+            <p class="text-lg font-semibold text-indigo-900">
+              30. Gün:
+              <span id="day30DateDisplay" class="font-bold bg-indigo-200/60 px-2 py-0.5 rounded-md ml-1">-</span>
+            </p>
+          </div>
+        </div>
+
+        <div id="daysLeftTo30Alert" class="px-4 py-3 rounded-lg font-medium text-sm items-center gap-3 border shadow-sm w-full lg:w-auto hidden">
+          <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+            <path stroke-linecap="round" stroke-width="2" d="M12 8h.01M12 12v4"></path>
+          </svg>
+          <span id="daysLeftText"></span>
+        </div>
+      </div>
+    </section>
+
+    <main class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+      <!-- Form -->
+      <aside class="md:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit md:sticky md:top-8">
+        <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"></rect>
+            <path stroke-linecap="round" stroke-width="2" d="M16 2v4M8 2v4M3 10h18"></path>
+          </svg>
+          Yeni Kayıt
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Hedef Tarih</label>
+            <input
+              type="date"
+              id="selectedDate"
+              disabled
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-slate-100 disabled:cursor-not-allowed font-medium text-slate-700"
+            />
+          </div>
+
+          <div id="currentDayAlert" class="p-3 rounded-lg text-sm items-center gap-2 hidden">
+            <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+              <path stroke-linecap="round" stroke-width="2" d="M12 8h.01M12 12v4"></path>
+            </svg>
+            <span id="currentDayText"></span>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Kayıt Başlığı</label>
+            <input
+              type="text"
+              id="recordTitle"
+              maxlength="80"
+              placeholder="Örn. İlk başvuru yapıldı"
+              disabled
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-slate-100 disabled:cursor-not-allowed"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Açıklama / Not</label>
+            <textarea
+              id="recordNote"
+              rows="5"
+              maxlength="1200"
+              placeholder="Kısa açıklama yaz..."
+              disabled
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-slate-100 disabled:cursor-not-allowed resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            id="addRecordBtn"
+            disabled
+            class="w-full bg-blue-600 text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-all shadow-sm">
+            Kaydı Ekle
+          </button>
+
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button id="exportBtn" class="px-3 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50 font-medium disabled:opacity-50" disabled>Dışa Aktar</button>
+            <label class="px-3 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50 font-medium text-center cursor-pointer">
+              İçe Aktar
+              <input id="importInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+
+          <button
+            id="clearAllBtn"
+            disabled
+            class="w-full text-sm text-red-600 font-semibold py-2 hover:bg-red-50 rounded-lg transition-all disabled:text-slate-300 disabled:hover:bg-transparent">
+            Tüm Kayıtları Temizle
+          </button>
+        </div>
+      </aside>
+
+      <!-- Records -->
+      <section class="md:col-span-2 space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Kayıtlar</h2>
+              <p id="summaryText" class="text-sm text-slate-500">Başlangıç tarihi seçilmedi.</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="searchInput" type="search" placeholder="Kayıt ara..." class="w-full sm:w-48 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              <select id="sortSelect" class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="asc">Eskiden yeniye</option>
+                <option value="desc">Yeniden eskiye</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="emptyState" class="bg-white p-10 rounded-2xl shadow-sm border border-dashed border-slate-300 text-center">
+          <div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6M9 16h6M8 4h8l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2z"></path>
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-700">Henüz kayıt yok.</p>
+          <p class="text-sm text-slate-500 mt-1">Başlangıç tarihini seçip ilk kaydı oluştur.</p>
+        </div>
+
+        <div id="recordList" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "chronologicalLogBook_v1";
+
+    const els = {
+      startDate: document.getElementById("startDate"),
+      selectedDate: document.getElementById("selectedDate"),
+      recordTitle: document.getElementById("recordTitle"),
+      recordNote: document.getElementById("recordNote"),
+      addRecordBtn: document.getElementById("addRecordBtn"),
+      clearAllBtn: document.getElementById("clearAllBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      importInput: document.getElementById("importInput"),
+      day30Panel: document.getElementById("day30Panel"),
+      day30DateDisplay: document.getElementById("day30DateDisplay"),
+      daysLeftTo30Alert: document.getElementById("daysLeftTo30Alert"),
+      daysLeftText: document.getElementById("daysLeftText"),
+      currentDayAlert: document.getElementById("currentDayAlert"),
+      currentDayText: document.getElementById("currentDayText"),
+      summaryText: document.getElementById("summaryText"),
+      emptyState: document.getElementById("emptyState"),
+      recordList: document.getElementById("recordList"),
+      searchInput: document.getElementById("searchInput"),
+      sortSelect: document.getElementById("sortSelect")
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { startDate: "", records: [] };
+      } catch {
+        return { startDate: "", records: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function parseDate(value) {
+      if (!value) return null;
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function toDateInputValue(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTR(value) {
+      const date = typeof value === "string" ? parseDate(value) : value;
+      if (!date) return "-";
+      return date.toLocaleDateString("tr-TR", { day: "2-digit", month: "long", year: "numeric" });
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function diffInDays(startValue, targetValue) {
+      const start = parseDate(startValue);
+      const target = parseDate(targetValue);
+      if (!start || !target) return null;
+      const startUTC = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+      const targetUTC = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
+      return Math.round((targetUTC - startUTC) / 86400000) + 1;
+    }
+
+    function todayInputValue() {
+      return toDateInputValue(new Date());
+    }
+
+    function escapeHTML(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setEnabled(enabled) {
+      [els.selectedDate, els.recordTitle, els.recordNote, els.addRecordBtn].forEach(el => el.disabled = !enabled);
+      els.clearAllBtn.disabled = state.records.length === 0;
+      els.exportBtn.disabled = state.records.length === 0 && !state.startDate;
+    }
+
+    function updatePanels() {
+      const hasStart = Boolean(state.startDate);
+      setEnabled(hasStart);
+
+      if (!hasStart) {
+        els.day30Panel.classList.add("hidden");
+        els.currentDayAlert.classList.add("hidden");
+        els.summaryText.textContent = "Başlangıç tarihi seçilmedi.";
+        return;
+      }
+
+      const start = parseDate(state.startDate);
+      const day30 = addDays(start, 29);
+      const day30Input = toDateInputValue(day30);
+      const today = todayInputValue();
+      const todayDayNo = diffInDays(state.startDate, today);
+
+      els.day30Panel.classList.remove("hidden");
+      els.day30DateDisplay.textContent = formatTR(day30);
+
+      els.daysLeftTo30Alert.className = "px-4 py-3 rounded-lg font-medium text-sm flex items-center gap-3 border shadow-sm w-full lg:w-auto";
+      if (todayDayNo < 30) {
+        const left = 30 - todayDayNo;
+        els.daysLeftTo30Alert.classList.add("bg-amber-50", "text-amber-800", "border-amber-200");
+        els.daysLeftText.textContent = `30. güne ${left} gün kaldı. Bugün ${todayDayNo}. gün.`;
+      } else if (todayDayNo === 30) {
+        els.daysLeftTo30Alert.classList.add("bg-red-50", "text-red-800", "border-red-200");
+        els.daysLeftText.textContent = "Bugün kritik eşik: 30. gün.";
+      } else {
+        els.daysLeftTo30Alert.classList.add("bg-slate-50", "text-slate-700", "border-slate-200");
+        els.daysLeftText.textContent = `30. gün geçildi. Bugün ${todayDayNo}. gün.`;
+      }
+
+      const selectedDayNo = diffInDays(state.startDate, els.selectedDate.value);
+      els.currentDayAlert.className = "p-3 rounded-lg text-sm flex items-center gap-2";
+      if (selectedDayNo < 1) {
+        els.currentDayAlert.classList.add("bg-red-50", "text-red-700", "border", "border-red-100");
+        els.currentDayText.textContent = "Seçilen tarih başlangıç tarihinden önce. Kayıt eklemek mantıksız; tarihleri kontrol et.";
+      } else if (selectedDayNo === 30) {
+        els.currentDayAlert.classList.add("bg-indigo-50", "text-indigo-700", "border", "border-indigo-100");
+        els.currentDayText.textContent = "Seçilen tarih 30. gün. Kritik eşik kaydı olabilir.";
+      } else {
+        els.currentDayAlert.classList.add("bg-blue-50", "text-blue-700", "border", "border-blue-100");
+        els.currentDayText.textContent = `Seçilen tarih ${selectedDayNo}. gün.`;
+      }
+
+      els.addRecordBtn.disabled = selectedDayNo < 1;
+      els.summaryText.textContent = `${state.records.length} kayıt var. Başlangıç: ${formatTR(state.startDate)} · 30. gün: ${formatTR(day30Input)}`;
+    }
+
+    function renderRecords() {
+      const search = els.searchInput.value.trim().toLocaleLowerCase("tr-TR");
+      const sort = els.sortSelect.value;
+
+      let records = [...state.records];
+
+      if (search) {
+        records = records.filter(r =>
+          r.title.toLocaleLowerCase("tr-TR").includes(search) ||
+          r.note.toLocaleLowerCase("tr-TR").includes(search) ||
+          String(r.dayNo).includes(search)
+        );
+      }
+
+      records.sort((a, b) => {
+        if (a.date === b.date) return a.createdAt.localeCompare(b.createdAt);
+        return sort === "asc" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+      });
+
+      els.emptyState.classList.toggle("hidden", records.length > 0);
+      els.recordList.innerHTML = records.map(record => {
+        const badgeClass = record.dayNo === 30
+          ? "bg-indigo-100 text-indigo-700 border-indigo-200"
+          : record.dayNo > 30
+            ? "bg-slate-100 text-slate-700 border-slate-200"
+            : "bg-blue-100 text-blue-700 border-blue-200";
+
+        return `
+          <article class="fade-in bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-2.5 py-1 rounded-full border text-xs font-bold ${badgeClass}">${record.dayNo}. Gün</span>
+                  <span class="text-sm font-medium text-slate-500">${formatTR(record.date)}</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">${escapeHTML(record.title)}</h3>
+              </div>
+              <button class="delete-btn text-slate-400 hover:text-red-600 transition-all" data-id="${record.id}" title="Sil">
+                <svg class="w-5 h-5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 7h12M9 7V5h6v2m-8 0 1 14h8l1-14"></path>
+                </svg>
+              </button>
+            </div>
+            ${record.note ? `<p class="mt-3 text-slate-600 whitespace-pre-wrap leading-relaxed">${escapeHTML(record.note)}</p>` : ""}
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          state.records = state.records.filter(r => r.id !== id);
+          saveState();
+          updatePanels();
+          renderRecords();
+        });
+      });
+
+      els.clearAllBtn.disabled = state.records.length === 0;
+      els.exportBtn.disabled = state.records.length === 0 && !state.startDate;
+    }
+
+    function addRecord() {
+      const date = els.selectedDate.value;
+      const title = els.recordTitle.value.trim();
+      const note = els.recordNote.value.trim();
+      const dayNo = diffInDays(state.startDate, date);
+
+      if (!state.startDate || !date || dayNo < 1) return;
+
+      state.records.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        date,
+        dayNo,
+        title: title || `${dayNo}. Gün Kaydı`,
+        note,
+        createdAt: new Date().toISOString()
+      });
+
+      els.recordTitle.value = "";
+      els.recordNote.value = "";
+      saveState();
+      updatePanels();
+      renderRecords();
+    }
+
+    function exportData() {
+      const filename = `kronolojik-kayit-defteri-${todayInputValue()}.json`;
+      const content = JSON.stringify(state, null, 2);
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveJson === "function") {
+        window.AndroidBridge.saveJson(filename, content);
+        return;
+      }
+
+      const blob = new Blob([content], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || !Array.isArray(imported.records)) throw new Error("Geçersiz dosya");
+          state = {
+            startDate: imported.startDate || "",
+            records: imported.records.map(r => ({
+              id: r.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+              date: r.date,
+              dayNo: Number(r.dayNo || diffInDays(imported.startDate, r.date)),
+              title: r.title || "Başlıksız Kayıt",
+              note: r.note || "",
+              createdAt: r.createdAt || new Date().toISOString()
+            })).filter(r => r.date && r.dayNo >= 1)
+          };
+          saveState();
+          initialize();
+        } catch {
+          alert("JSON dosyası okunamadı. Dosya formatı uygun değil.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function initialize() {
+      els.startDate.value = state.startDate || "";
+      els.selectedDate.value = todayInputValue();
+      updatePanels();
+      renderRecords();
+    }
+
+    els.startDate.addEventListener("change", () => {
+      state.startDate = els.startDate.value;
+      saveState();
+      updatePanels();
+      renderRecords();
+    });
+
+    els.selectedDate.addEventListener("change", updatePanels);
+    els.addRecordBtn.addEventListener("click", addRecord);
+
+    [els.recordTitle, els.recordNote].forEach(el => {
+      el.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") addRecord();
+      });
+    });
+
+    els.clearAllBtn.addEventListener("click", () => {
+      if (!confirm("Tüm kayıtlar silinsin mi? Bu işlem geri alınamaz.")) return;
+      state.records = [];
+      saveState();
+      updatePanels();
+      renderRecords();
+    });
+
+    els.exportBtn.addEventListener("click", exportData);
+
+    els.importInput.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (file) importData(file);
+      e.target.value = "";
+    });
+
+    els.searchInput.addEventListener("input", renderRecords);
+    els.sortSelect.addEventListener("change", renderRecords);
+
+    initialize();
+  </script>
+</body>
+</html>
